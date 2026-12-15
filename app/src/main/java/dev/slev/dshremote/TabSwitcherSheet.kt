@@ -28,6 +28,7 @@ class TabSwitcherSheet(
                 is WebTab -> UrlTools.displayHost(tab.baseUrl)
                 is HomeTab -> activity.getString(R.string.tab_home_subtitle)
             }
+            row.root.clipToOutline = true
             if (tab === activeTab) {
                 row.root.setBackgroundResource(R.drawable.bg_tab_active)
             }

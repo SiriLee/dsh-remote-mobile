@@ -8,6 +8,7 @@
     <ScrollView
         android:layout_width="match_parent"
         android:layout_height="match_parent"
+        android:clipToPadding="false"
         android:fillViewport="true"
         android:scrollbars="none">
 
@@ -19,11 +20,12 @@
 
             <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="56dp"
+                android:layout_height="wrap_content"
                 android:gravity="center_vertical"
+                android:minHeight="56dp"
                 android:orientation="horizontal"
                 android:paddingStart="4dp"
-                android:paddingEnd="16dp">
+                android:paddingEnd="12dp">
 
                 <ImageButton
                     android:id="@+id/backButton"
@@ -35,13 +37,11 @@
                     app:tint="?attr/colorOnSurface" />
 
                 <TextView
+                    style="@style/DshTextTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginStart="4dp"
-                    android:text="@string/settings_title"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
+                    android:text="@string/settings_title" />
             </LinearLayout>
 
             <LinearLayout
@@ -52,48 +52,33 @@
                 android:paddingEnd="20dp">
 
                 <TextView
+                    style="@style/DshTextSection"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/settings_section_experience"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:layout_marginTop="16dp"
+                    android:text="@string/settings_section_experience" />
 
                 <LinearLayout
+                    android:id="@+id/experienceCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
                     android:background="@drawable/bg_card"
                     android:gravity="center_vertical"
-                    android:minHeight="64dp"
+                    android:minHeight="60dp"
                     android:orientation="horizontal"
                     android:paddingStart="16dp"
-                    android:paddingTop="10dp"
+                    android:paddingTop="8dp"
                     android:paddingEnd="12dp"
-                    android:paddingBottom="10dp">
+                    android:paddingBottom="8dp">
 
-                    <LinearLayout
+                    <TextView
                         android:layout_width="0dp"
                         android:layout_height="wrap_content"
                         android:layout_weight="1"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="@string/settings_keep_screen_on"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textSize="15sp" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="2dp"
-                            android:text="@string/settings_keep_screen_on_summary"
-                            android:textColor="?attr/colorOnSurfaceVariant"
-                            android:textSize="13sp" />
-                    </LinearLayout>
+                        android:text="@string/settings_keep_screen_on"
+                        android:textColor="?attr/colorOnSurface"
+                        android:textSize="15sp" />
 
                     <com.google.android.material.materialswitch.MaterialSwitch
                         android:id="@+id/keepScreenOnSwitch"
@@ -103,15 +88,14 @@
                 </LinearLayout>
 
                 <TextView
+                    style="@style/DshTextSection"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:text="@string/settings_section_data"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
+                    android:text="@string/settings_section_data" />
 
                 <LinearLayout
+                    android:id="@+id/dataCard"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
@@ -126,38 +110,24 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
-                        android:minHeight="64dp"
+                        android:minHeight="60dp"
                         android:orientation="horizontal"
                         android:paddingStart="16dp"
-                        android:paddingTop="10dp"
+                        android:paddingTop="8dp"
                         android:paddingEnd="12dp"
-                        android:paddingBottom="10dp">
+                        android:paddingBottom="8dp">
 
-                        <LinearLayout
+                        <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/settings_clear_history"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="15sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/settings_clear_history_summary"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13sp" />
-                        </LinearLayout>
+                            android:text="@string/settings_clear_history"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_chevron_right"
                             app:tint="?attr/colorOnSurfaceVariant" />
@@ -177,38 +147,24 @@
                         android:clickable="true"
                         android:focusable="true"
                         android:gravity="center_vertical"
-                        android:minHeight="64dp"
+                        android:minHeight="60dp"
                         android:orientation="horizontal"
                         android:paddingStart="16dp"
-                        android:paddingTop="10dp"
+                        android:paddingTop="8dp"
                         android:paddingEnd="12dp"
-                        android:paddingBottom="10dp">
+                        android:paddingBottom="8dp">
 
-                        <LinearLayout
+                        <TextView
                             android:layout_width="0dp"
                             android:layout_height="wrap_content"
                             android:layout_weight="1"
-                            android:orientation="vertical">
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="@string/settings_clear_login"
-                                android:textColor="?attr/colorOnSurface"
-                                android:textSize="15sp" />
-
-                            <TextView
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:layout_marginTop="2dp"
-                                android:text="@string/settings_clear_login_summary"
-                                android:textColor="?attr/colorOnSurfaceVariant"
-                                android:textSize="13sp" />
-                        </LinearLayout>
+                            android:text="@string/settings_clear_login"
+                            android:textColor="?attr/colorOnSurface"
+                            android:textSize="15sp" />
 
                         <ImageView
-                            android:layout_width="24dp"
-                            android:layout_height="24dp"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
                             android:contentDescription="@null"
                             android:src="@drawable/ic_chevron_right"
                             app:tint="?attr/colorOnSurfaceVariant" />
@@ -216,38 +172,13 @@
                 </LinearLayout>
 
                 <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="24dp"
-                    android:text="@string/settings_section_about"
-                    android:textColor="?attr/colorPrimary"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
+                    android:id="@+id/versionText"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp"
-                    android:background="@drawable/bg_card"
-                    android:orientation="vertical"
-                    android:padding="16dp">
-
-                    <TextView
-                        android:id="@+id/versionText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textSize="15sp" />
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="6dp"
-                        android:lineSpacingExtra="3dp"
-                        android:text="@string/settings_about_text"
-                        android:textColor="?attr/colorOnSurfaceVariant"
-                        android:textSize="13sp" />
-                </LinearLayout>
+                    android:layout_marginTop="32dp"
+                    android:gravity="center"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:textSize="12sp" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

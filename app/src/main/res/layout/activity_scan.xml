@@ -28,6 +28,7 @@
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/scan_close_desc"
             android:src="@drawable/ic_close"
+            android:scaleType="centerInside"
             app:tint="@android:color/white" />
 
         <ImageButton
@@ -38,6 +39,7 @@
             android:layout_margin="8dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/flash_torch_desc"
+            android:scaleType="centerInside"
             android:src="@drawable/ic_flash_off"
             app:tint="@android:color/white"
             android:visibility="gone" />
@@ -70,26 +72,28 @@
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
                 android:text="@string/scan_camera_permission_title"
                 android:textColor="@android:color/white"
-                android:textSize="20sp"
-                android:textStyle="bold" />
+                android:textSize="18sp" />
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="8dp"
                 android:gravity="center"
                 android:text="@string/scan_camera_permission_message"
-                android:textColor="@android:color/white"
+                android:textColor="#B3FFFFFF"
                 android:textSize="14sp" />
 
             <com.google.android.material.button.MaterialButton
                 android:id="@+id/permissionButton"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="24dp"
-                android:text="@string/scan_request_permission" />
+                android:layout_marginTop="20dp"
+                android:letterSpacing="0"
+                android:text="@string/scan_request_permission"
+                app:cornerRadius="16dp" />
         </LinearLayout>
     </FrameLayout>
 </FrameLayout>

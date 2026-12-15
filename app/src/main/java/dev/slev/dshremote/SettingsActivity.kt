@@ -34,6 +34,9 @@ class SettingsActivity : AppCompatActivity() {
             insets
         }
 
+        binding.experienceCard.clipToOutline = true
+        binding.dataCard.clipToOutline = true
+
         binding.backButton.setOnClickListener { finish() }
         binding.versionText.text = getString(R.string.settings_version, BuildConfig.VERSION_NAME)
 

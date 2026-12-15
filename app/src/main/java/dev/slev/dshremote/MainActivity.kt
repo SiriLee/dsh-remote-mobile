@@ -64,7 +64,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
                 showConnectionError(getString(R.string.error_scan_invalid))
                 return@registerForActivityResult
             }
-            binding.addressLayout.error = null
+            setAddressError(null)
             startConnection(target, activeTab as? HomeTab)
         }
 
@@ -105,6 +105,8 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
             binding.fab.post { binding.fab.reapplyPosition() }
             insets
         }
+
+        binding.historyCard.clipToOutline = true
 
         setupListeners()
 
@@ -190,8 +192,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
                 override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
                 override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
                 override fun afterTextChanged(s: Editable?) {
-                    binding.addressLayout.error = null
-                    binding.statusText.isVisible = false
+                    setAddressError(null)
                 }
             },
         )
@@ -443,16 +444,15 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         if (isConnecting) return
         val raw = binding.addressInput.text?.toString().orEmpty().trim()
         if (raw.isEmpty()) {
-            binding.addressLayout.error = getString(R.string.error_empty_address)
+            setAddressError(getString(R.string.error_empty_address))
             return
         }
         val target = UrlTools.parseInput(raw)
         if (target == null) {
-            binding.addressLayout.error = getString(R.string.error_invalid_address)
+            setAddressError(getString(R.string.error_invalid_address))
             return
         }
-        binding.addressLayout.error = null
-        binding.statusText.isVisible = false
+        setAddressError(null)
         hideKeyboard()
         startConnection(target, activeTab as? HomeTab)
     }
@@ -509,8 +509,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
 
     private fun showConnectionError(message: String) {
         if (activeTab is HomeTab) {
-            binding.statusText.text = message
-            binding.statusText.isVisible = true
+            setAddressError(message)
         } else {
             Toast.makeText(this, message, Toast.LENGTH_LONG).show()
         }
@@ -519,8 +518,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
     private fun onServerVerified(target: UrlTools.Target, origin: HomeTab?) {
         historyStore.touch(target.baseUrl)
         refreshHistory()
-        binding.statusText.isVisible = false
-        binding.addressLayout.error = null
+        setAddressError(null)
         // Never retain a pasted login link (which may contain a token) in the input.
         binding.addressInput.setText("")
         origin?.draft = ""
@@ -569,8 +567,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
             )
             row.root.setOnClickListener {
                 if (isConnecting) return@setOnClickListener
-                binding.addressLayout.error = null
-                binding.statusText.isVisible = false
+                setAddressError(null)
                 hideKeyboard()
                 startConnection(UrlTools.Target(entry.url, entry.url), activeTab as? HomeTab)
             }
@@ -591,9 +588,14 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
     }
 
     private fun clearInputErrors() {
-        binding.addressLayout.error = null
-        binding.statusText.text = ""
-        binding.statusText.isVisible = false
+        setAddressError(null)
+    }
+
+    private fun setAddressError(message: CharSequence?) {
+        binding.addressLayout.error = message
+        if (message.isNullOrEmpty()) {
+            binding.addressLayout.isErrorEnabled = false
+        }
     }
 
     private fun hideKeyboard() {

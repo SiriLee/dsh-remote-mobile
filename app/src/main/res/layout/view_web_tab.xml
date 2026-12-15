@@ -19,7 +19,7 @@
         android:max="100"
         android:progress="0"
         android:progressBackgroundTint="@android:color/transparent"
-        android:progressTint="?attr/colorPrimary"
+        android:progressTint="?attr/colorSecondary"
         android:visibility="gone" />
 
     <LinearLayout
@@ -35,8 +35,8 @@
         android:visibility="gone">
 
         <ImageView
-            android:layout_width="48dp"
-            android:layout_height="48dp"
+            android:layout_width="40dp"
+            android:layout_height="40dp"
             android:contentDescription="@null"
             android:src="@drawable/ic_error_outline"
             app:tint="?attr/colorOnSurfaceVariant" />
@@ -46,10 +46,10 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="16dp"
+            android:fontFamily="sans-serif-medium"
             android:text="@string/web_error_title"
             android:textColor="?attr/colorOnSurface"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:textSize="18sp" />
 
         <TextView
             android:id="@+id/errorDetail"
@@ -57,7 +57,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
             android:gravity="center"
-            android:lineSpacingExtra="3dp"
+            android:lineSpacingExtra="2dp"
             android:text="@string/web_error_default_detail"
             android:textColor="?attr/colorOnSurfaceVariant"
             android:textSize="14sp" />
@@ -66,7 +66,9 @@
             android:id="@+id/retryButton"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/web_error_retry" />
+            android:layout_marginTop="20dp"
+            android:letterSpacing="0"
+            android:text="@string/web_error_retry"
+            app:cornerRadius="16dp" />
     </LinearLayout>
 </FrameLayout>
