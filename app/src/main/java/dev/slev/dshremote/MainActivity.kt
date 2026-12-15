@@ -29,6 +29,8 @@ import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import dev.slev.dshremote.databinding.ActivityMainBinding
 import dev.slev.dshremote.databinding.ItemHistoryBinding
 import java.util.concurrent.Executors
@@ -52,11 +54,9 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
     private var lastExternalPromptAt = 0L
 
     private val scanLauncher =
-        registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
-            if (result.resultCode != RESULT_OK) return@registerForActivityResult
-            val text = result.data?.getStringExtra(ScanActivity.EXTRA_RESULT)
+        registerForActivityResult(ScanContract()) { result ->
+            val text = result.contents
             if (text.isNullOrBlank()) {
-                showConnectionError(getString(R.string.error_scan_invalid))
                 return@registerForActivityResult
             }
             val target = UrlTools.parseScannedUrl(text)
@@ -176,7 +176,14 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         binding.connectButton.setOnClickListener { connectFromInput() }
         binding.scanButton.setOnClickListener {
             if (!isConnecting) {
-                scanLauncher.launch(Intent(this, ScanActivity::class.java))
+                scanLauncher.launch(
+                    ScanOptions()
+                        .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                        .setPrompt(getString(R.string.scan_hint))
+                        .setBeepEnabled(false)
+                        .setOrientationLocked(false)
+                        .setBarcodeImageEnabled(false),
+                )
             }
         }
         binding.addressInput.setOnEditorActionListener { _, actionId, _ ->

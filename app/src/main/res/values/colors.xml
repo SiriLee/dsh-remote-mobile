@@ -38,8 +38,5 @@
     <color name="divider">#EFEFF1</color>
     <color name="tab_active_background">#EEF4FF</color>
     <color name="ripple">#14000000</color>
-    <color name="scanner_dim">#99000000</color>
-    <color name="scanner_accent">#8AB4F8</color>
-    <color name="scanner_on_accent">#0B1220</color>
     <color name="ic_launcher_background">#0B0B0D</color>
 </resources>

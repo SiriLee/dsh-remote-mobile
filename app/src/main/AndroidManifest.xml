@@ -35,9 +35,9 @@
         </activity>
 
         <activity
-            android:name=".ScanActivity"
-            android:exported="false"
-            android:theme="@style/Theme.DshRemote.Scanner" />
+            android:name="com.journeyapps.barcodescanner.CaptureActivity"
+            android:screenOrientation="fullSensor"
+            tools:replace="android:screenOrientation" />
 
         <activity
             android:name=".SettingsActivity"

@@ -42,7 +42,7 @@ Cookie 失效或设备被注销后，回首页重新扫码即可。
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-使用 Gradle Wrapper，无需单独安装 Gradle。单元测试覆盖地址解析、同源判断、DSH 识别与 QR 解码；`node tools/test-polyfills.mjs` 覆盖 WebView 兼容补丁。
+使用 Gradle Wrapper，无需单独安装 Gradle。单元测试覆盖地址解析、同源判断与 DSH 识别；`node tools/test-polyfills.mjs` 覆盖 WebView 兼容补丁。
 
 ## WebView 兼容性
 
@@ -57,7 +57,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 - 页面运行在系统 WebView 上，需要支持 document-start script 的 WebView（Chromium 83+）才能注入兼容补丁；已在 Android 12 + 华为 WebView 114 真机验证主要功能。若设备上的系统 WebView 过旧，请先更新 Android System WebView。
 - 不支持应用内下载与图片编辑。
 - 标签页在配置变化/进程重建时按基础地址恢复；手动从最近任务划掉后重新打开会回到首页。
-- 二维码扫描页的权限与界面已真机验证，解码逻辑由单元测试覆盖。
+- 扫码复用 `zxing-android-embedded` 的相机页，客户端只校验扫描结果是否为 HTTP(S) 链接。
 
 ## 项目结构
 
@@ -67,7 +67,6 @@ app/src/main/java/dev/slev/dshremote/
 ├── UrlTools.kt / DshProbe.kt      地址解析、DSH 识别
 ├── DshCompat.kt                   WebView 文档启动前兼容补丁注入
 ├── HistoryStore.kt / AppPrefs.kt  本地数据与偏好
-├── ScanActivity.kt / QrDecoder.kt 扫码
 ├── SettingsActivity.kt            设置
 └── *Sheet.kt / DraggableFab.kt / AttachmentPicker.kt 弹层、悬浮按钮与附件
 ```

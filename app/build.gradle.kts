@@ -16,8 +16,8 @@ android {
         applicationId = "dev.slev.dshremote"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "1.1.1"
+        versionCode = 4
+        versionName = "1.1.2"
     }
 
     signingConfigs {
@@ -67,10 +67,7 @@ dependencies {
     implementation(libs.androidx.webkit)
     implementation(libs.material)
 
-    implementation(libs.androidx.camera.core)
-    implementation(libs.androidx.camera.camera2)
-    implementation(libs.androidx.camera.lifecycle)
-    implementation(libs.androidx.camera.view)
+    implementation(libs.zxing.embedded)
     implementation(libs.zxing.core)
 
     testImplementation(libs.junit)
