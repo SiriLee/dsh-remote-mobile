@@ -87,6 +87,22 @@ object UrlTools {
         return baseHost == otherHost && effectivePort(base) == effectivePort(other)
     }
 
+    /** Returns the serialized origin (`scheme://host[:port]`) for origin-rule APIs. */
+    fun origin(url: String): String? {
+        val uri = parseUri(url) ?: return null
+        val scheme = uri.scheme?.lowercase(Locale.US) ?: return null
+        if (scheme != "http" && scheme != "https") return null
+        val host = uri.host?.lowercase(Locale.US)?.takeIf { it.isNotBlank() } ?: return null
+        val hostPart = when {
+            host.startsWith("[") && host.endsWith("]") -> host
+            host.contains(':') -> "[$host]"
+            else -> host
+        }
+        val port = effectivePort(uri)
+        val defaultPort = if (scheme == "https") 443 else 80
+        return if (port == defaultPort) "$scheme://$hostPart" else "$scheme://$hostPart:$port"
+    }
+
     /** Returns `host:port/path` without the scheme or trailing slash, for display. */
     fun displayHost(url: String): String {
         val uri = parseUri(url) ?: return url

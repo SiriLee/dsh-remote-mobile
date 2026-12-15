@@ -42,11 +42,19 @@ Cookie 失效或设备被注销后，回首页重新扫码即可。
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-使用 Gradle Wrapper，无需单独安装 Gradle。单元测试覆盖地址解析、同源判断、DSH 识别与 QR 解码。
+使用 Gradle Wrapper，无需单独安装 Gradle。单元测试覆盖地址解析、同源判断、DSH 识别与 QR 解码；`node tools/test-polyfills.mjs` 覆盖 WebView 兼容补丁。
+
+## WebView 兼容性
+
+客户端不内置浏览器内核，页面由系统 WebView（Chromium）渲染。DSH 客户端使用了一些较新的标准 Web API，例如 `Promise.withResolvers`（Chromium 119+）、`AbortSignal.any`（Chromium 116+）和 `URL.canParse`（Chromium 120+）。在较旧的系统 WebView 上（例如 Android 12 的华为 WebView 114），这些 API 缺失会使 DSH 的连接层在 WebSocket 接通后立刻失败并持续重连，而新版 Chrome 一切正常。
+
+客户端在页面脚本执行前通过 AndroidX WebKit 注入 [dsh-compat.js](app/src/main/assets/dsh-compat.js)。补丁只安装浏览器缺少的 API，已有原生实现的内核完全不受影响。
+
+已在 Android 12 / 华为 WebView 114 上通过 WebView DevTools 验证：注入后 `Promise.withResolvers`、`AbortSignal.any`、`URL.canParse` 可用，`/api/remote.mux` WebSocket 握手成功且连接保持，页面不再出现重连提示。
 
 ## 已知限制
 
-- 依赖较新的系统 WebView；已在 Android 12 + 华为 WebView 114 真机验证主要功能。
+- 页面运行在系统 WebView 上，需要支持 document-start script 的 WebView（Chromium 83+）才能注入兼容补丁；已在 Android 12 + 华为 WebView 114 真机验证主要功能。若设备上的系统 WebView 过旧，请先更新 Android System WebView。
 - 不支持应用内下载与图片编辑。
 - 标签页在配置变化/进程重建时按基础地址恢复；手动从最近任务划掉后重新打开会回到首页。
 - 二维码扫描页的权限与界面已真机验证，解码逻辑由单元测试覆盖。
@@ -57,6 +65,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 app/src/main/java/dev/slev/dshremote/
 ├── MainActivity.kt / WebTab.kt    首页、标签页、WebView 生命周期
 ├── UrlTools.kt / DshProbe.kt      地址解析、DSH 识别
+├── DshCompat.kt                   WebView 文档启动前兼容补丁注入
 ├── HistoryStore.kt / AppPrefs.kt  本地数据与偏好
 ├── ScanActivity.kt / QrDecoder.kt 扫码
 ├── SettingsActivity.kt            设置
@@ -67,7 +76,7 @@ app/src/main/java/dev/slev/dshremote/
 
 `.github/workflows/android.yml`：
 
-- push / PR / 手动触发：单元测试、`lintDebug`、构建 debug APK，并上传 APK 与报告。
+- push / PR / 手动触发：兼容补丁测试、单元测试、`lintDebug`、构建 debug APK，并上传 APK 与报告。
 - 推送 `v*` 标签：测试通过后构建签名 release APK/AAB，并发布 GitHub Release。
 
 签名 Secrets：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`。本地构建使用对应的 `DSH_REMOTE_KEYSTORE_PATH`、`DSH_REMOTE_KEYSTORE_PASSWORD`、`DSH_REMOTE_KEY_ALIAS`、`DSH_REMOTE_KEY_PASSWORD`；未配置签名时生成未签名包。
