@@ -81,6 +81,10 @@ class SettingsActivity : AppCompatActivity() {
     }
 
     private fun clearLoginState() {
+        if (!DshEngine.isReady()) {
+            Toast.makeText(this, R.string.engine_not_ready, Toast.LENGTH_SHORT).show()
+            return
+        }
         WebStorage.getInstance().deleteAllData()
         CookieManager.getInstance().removeAllCookies {
             CookieManager.getInstance().flush()

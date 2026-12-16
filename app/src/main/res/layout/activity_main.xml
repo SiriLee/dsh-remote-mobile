@@ -119,6 +119,18 @@
             </LinearLayout>
 
             <TextView
+                android:id="@+id/engineStatus"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:accessibilityLiveRegion="polite"
+                android:background="?attr/selectableItemBackground"
+                android:lineSpacingExtra="2dp"
+                android:textColor="?attr/colorOnSurfaceVariant"
+                android:textSize="13sp"
+                android:visibility="gone" />
+
+            <TextView
                 style="@style/DshTextSection"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

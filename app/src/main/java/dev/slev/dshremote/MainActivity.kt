@@ -14,7 +14,6 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InputMethodManager
 import android.webkit.CookieManager
-import android.webkit.WebView
 import android.widget.LinearLayout
 import android.widget.Toast
 import androidx.activity.OnBackPressedCallback
@@ -52,6 +51,12 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
     private var externalDialogShowing = false
     private var lastExternalUrl: String? = null
     private var lastExternalPromptAt = 0L
+    private var pendingState: Bundle? = null
+    private var engineReady = false
+
+    private val engineListener = DshEngine.Listener { state, progress ->
+        renderEngineState(state, progress)
+    }
 
     private val scanLauncher =
         registerForActivityResult(ScanContract()) { result ->
@@ -83,11 +88,6 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         prefs = AppPrefs(this)
         historyStore = HistoryStore(this)
 
-        if (BuildConfig.DEBUG) {
-            WebView.setWebContentsDebuggingEnabled(true)
-        }
-        CookieManager.getInstance().setAcceptCookie(true)
-
         ViewCompat.setOnApplyWindowInsetsListener(binding.contentRoot) { view, insets ->
             val bars = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
@@ -114,7 +114,8 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         val (fabX, fabY) = prefs.fabPosition()
         binding.fab.applyFraction(fabX, fabY)
 
-        restoreOrCreateTabs(savedInstanceState)
+        pendingState = savedInstanceState
+        DshEngine.addListener(engineListener)
         refreshHistory()
     }
 
@@ -128,11 +129,14 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
 
     override fun onPause() {
         (activeTab as? WebTab)?.onPause()
-        CookieManager.getInstance().flush()
+        if (DshEngine.isReady()) {
+            CookieManager.getInstance().flush()
+        }
         super.onPause()
     }
 
     override fun onDestroy() {
+        DshEngine.removeListener(engineListener)
         attachmentPicker.cancelAll()
         probeExecutor.shutdownNow()
         tabs.filterIsInstance<WebTab>().forEach { tab ->
@@ -144,6 +148,10 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
+        if (!engineReady) {
+            copyPendingTabState(outState)
+            return
+        }
         val types = ArrayList<String>(tabs.size)
         val titles = ArrayList<String>(tabs.size)
         val urls = ArrayList<String>(tabs.size)
@@ -174,6 +182,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
 
     private fun setupListeners() {
         binding.connectButton.setOnClickListener { connectFromInput() }
+        binding.engineStatus.setOnClickListener { DshEngine.retry() }
         binding.scanButton.setOnClickListener {
             if (!isConnecting) {
                 scanLauncher.launch(
@@ -481,15 +490,15 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
     }
 
     private fun startConnection(target: UrlTools.Target, origin: HomeTab?) {
-        if (isConnecting) return
+        if (isConnecting || !DshEngine.isReady()) return
         isConnecting = true
-        setConnectingUi(true)
+        updateConnectionControls()
         probeExecutor.execute {
             val result = DshProbe.probe(target.baseUrl)
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
                 isConnecting = false
-                setConnectingUi(false)
+                updateConnectionControls()
                 when (result) {
                     DshProbe.Result.Dsh -> onServerVerified(target, origin)
                     is DshProbe.Result.NotDsh -> showConnectionError(errorMessageFor(result.httpStatus))
@@ -502,10 +511,61 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         }
     }
 
-    private fun setConnectingUi(connecting: Boolean) {
-        binding.connectButton.isEnabled = !connecting
-        binding.scanButton.isEnabled = !connecting
-        binding.connectButton.setText(if (connecting) R.string.connect_checking else R.string.connect)
+    private fun updateConnectionControls() {
+        binding.addressInput.isEnabled = engineReady
+        binding.connectButton.isEnabled = engineReady && !isConnecting
+        binding.scanButton.isEnabled = engineReady && !isConnecting
+        binding.connectButton.setText(
+            if (isConnecting) R.string.connect_checking else R.string.connect,
+        )
+    }
+
+    private fun renderEngineState(state: DshEngine.State, progress: Int) {
+        when (state) {
+            DshEngine.State.PREPARING -> {
+                binding.engineStatus.isVisible = true
+                binding.engineStatus.isClickable = false
+                binding.engineStatus.text = getString(R.string.engine_preparing, progress)
+                binding.engineStatus.setTextColor(
+                    ContextCompat.getColor(this, R.color.on_surface_variant),
+                )
+            }
+
+            DshEngine.State.READY -> {
+                binding.engineStatus.isVisible = false
+                binding.engineStatus.isClickable = false
+                if (!engineReady) {
+                    engineReady = true
+                    restoreOrCreateTabs(pendingState)
+                    pendingState = null
+                }
+            }
+
+            DshEngine.State.FAILED -> {
+                binding.engineStatus.isVisible = true
+                binding.engineStatus.isClickable = true
+                binding.engineStatus.text = getString(R.string.engine_failed)
+                binding.engineStatus.setTextColor(ContextCompat.getColor(this, R.color.error))
+            }
+        }
+        updateConnectionControls()
+    }
+
+    private fun copyPendingTabState(outState: Bundle) {
+        val state = pendingState ?: return
+        state.getStringArrayList(KEY_TAB_TYPES)?.let {
+            outState.putStringArrayList(KEY_TAB_TYPES, it)
+        }
+        state.getStringArrayList(KEY_TAB_TITLES)?.let {
+            outState.putStringArrayList(KEY_TAB_TITLES, it)
+        }
+        state.getStringArrayList(KEY_TAB_URLS)?.let {
+            outState.putStringArrayList(KEY_TAB_URLS, it)
+        }
+        state.getBooleanArray(KEY_TAB_CLOSABLE)?.let {
+            outState.putBooleanArray(KEY_TAB_CLOSABLE, it)
+        }
+        outState.putInt(KEY_ACTIVE_INDEX, state.getInt(KEY_ACTIVE_INDEX, 0))
     }
 
     private fun errorMessageFor(httpStatus: Int): String = when {

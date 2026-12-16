@@ -20,20 +20,24 @@ object DshCompat {
     private var cachedScript: String? = null
 
     fun install(webView: WebView, context: Context, baseUrl: String) {
-        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
-            Log.w(TAG, "Document-start script is unsupported; compatibility patches were not applied")
-            return
-        }
-        val origin = UrlTools.origin(baseUrl) ?: "*"
         try {
-            WebViewCompat.addDocumentStartJavaScript(webView, script(context), setOf(origin))
-        } catch (e: IllegalArgumentException) {
-            Log.w(TAG, "Origin rule rejected; applying compatibility patches to all origins", e)
-            try {
-                WebViewCompat.addDocumentStartJavaScript(webView, script(context), setOf("*"))
-            } catch (fallbackError: RuntimeException) {
-                Log.e(TAG, "Compatibility patches could not be installed", fallbackError)
+            if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) {
+                Log.w(TAG, "Document-start script is unsupported; compatibility patches were not applied")
+                return
             }
+            val origin = UrlTools.origin(baseUrl) ?: "*"
+            try {
+                WebViewCompat.addDocumentStartJavaScript(webView, script(context), setOf(origin))
+            } catch (e: IllegalArgumentException) {
+                Log.w(TAG, "Origin rule rejected; applying compatibility patches to all origins", e)
+                try {
+                    WebViewCompat.addDocumentStartJavaScript(webView, script(context), setOf("*"))
+                } catch (fallbackError: RuntimeException) {
+                    Log.e(TAG, "Compatibility patches could not be installed", fallbackError)
+                }
+            }
+        } catch (error: Throwable) {
+            Log.w(TAG, "Compatibility patches were not installed", error)
         }
     }
 

@@ -6,6 +6,7 @@ appcompat = "1.7.1"
 material = "1.13.0"
 activity = "1.12.4"
 webkit = "1.18.0"
+webviewup = "0.1.0"
 zxingEmbedded = "4.3.0"
 zxing = "3.5.4"
 junit = "4.13.2"
@@ -16,6 +17,7 @@ androidx-core-ktx = { group = "androidx.core", name = "core-ktx", version.ref = 
 androidx-appcompat = { group = "androidx.appcompat", name = "appcompat", version.ref = "appcompat" }
 androidx-activity-ktx = { group = "androidx.activity", name = "activity-ktx", version.ref = "activity" }
 androidx-webkit = { group = "androidx.webkit", name = "webkit", version.ref = "webkit" }
+webviewup-core = { group = "io.github.jonanorman.android.webviewup", name = "core", version.ref = "webviewup" }
 material = { group = "com.google.android.material", name = "material", version.ref = "material" }
 zxing-embedded = { group = "com.journeyapps", name = "zxing-android-embedded", version.ref = "zxingEmbedded" }
 zxing-core = { group = "com.google.zxing", name = "core", version.ref = "zxing" }

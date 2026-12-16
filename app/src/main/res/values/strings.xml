@@ -7,6 +7,9 @@
     <string name="connect">连接</string>
     <string name="connect_checking">连接中…</string>
     <string name="scan_connect">扫码连接</string>
+    <string name="engine_preparing">正在准备浏览器引擎… %1$d%%</string>
+    <string name="engine_failed">浏览器引擎准备失败，点击重试</string>
+    <string name="engine_not_ready">浏览器引擎尚未就绪</string>
     <string name="recent_connections">最近连接</string>
     <string name="no_history">暂无连接记录</string>
     <string name="menu">菜单</string>
