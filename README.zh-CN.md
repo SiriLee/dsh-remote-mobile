@@ -9,7 +9,7 @@
   <img src="docs/screenshots/hero.png" alt="Android 上的 DSH Remote：首页与 DeepSeek Harness 会话" width="100%">
 </p>
 
-DeepSeek Harness 的 Android 全屏客户端。DSH Remote 用内置 Chromium WebView 打开 DSH Web：登录、会话和文件上传都在 DSH 内完成，客户端只提供连接、标签页以及浏览器所需的底层支持。
+DSH Remote 是 DSH Web 的专用 Android 客户端：不依赖手机浏览器，用全屏 WebView 给界面留出更大空间、操作更顺手，并且不与 DSH 本身耦合——登录、会话和上传仍全部由 DSH 完成。
 
 ## 快速开始
 

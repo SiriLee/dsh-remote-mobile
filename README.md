@@ -9,7 +9,7 @@
   <img src="docs/screenshots/hero.png" alt="DSH Remote on Android: home screen and a DeepSeek Harness session" width="100%">
 </p>
 
-A full-screen Android shell for DeepSeek Harness. DSH Remote opens the DSH Web interface in a bundled Chromium WebView; sign-in, conversations, and file uploads stay inside DSH, and the client handles only connection, tabs, and the browser plumbing.
+DSH Remote is a dedicated Android client for DSH Web: no mobile browser needed, a full-screen WebView for more room and easier controls, and no coupling to DSH itself — sign-in, conversations, and uploads all stay inside DSH.
 
 ## Quick start
 
