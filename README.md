@@ -1,40 +1,50 @@
 # DSH Remote
 
 [![Android CI](https://github.com/SiriLee/dsh-remote-mobile/actions/workflows/android.yml/badge.svg)](https://github.com/SiriLee/dsh-remote-mobile/actions/workflows/android.yml)
+[![Latest release](https://img.shields.io/github/v/release/SiriLee/dsh-remote-mobile?label=release&color=18181B)](https://github.com/SiriLee/dsh-remote-mobile/releases)
 
-DeepSeek Harness（DSH）Web 的 Android 客户端。内置 Chromium WebView 全屏渲染 DSH，客户端只提供浏览外壳。
+**English** · [简体中文](README.zh-CN.md)
 
-## 主机侧准备
+<p align="center">
+  <img src="docs/screenshots/hero.png" alt="DSH Remote on Android: home screen and a DeepSeek Harness session" width="100%">
+</p>
 
-在电脑上启动监听局域网地址的 DSH Web：
+A full-screen Android shell for DeepSeek Harness. DSH Remote opens the DSH Web interface in a bundled Chromium WebView; sign-in, conversations, and file uploads stay inside DSH, and the client handles only connection, tabs, and the browser plumbing.
+
+## Quick start
+
+Run DSH Web on the host, listening on an address the phone can reach:
 
 ```bash
-# 端口可自定义；应用未填写端口时默认使用 3080
 dsh web --host 192.168.1.108 --port 3080
 ```
 
-1. 手机与电脑处于同一网络，在应用输入 `IP:端口`（省略端口时使用默认 `3080`）。
-2. 扫描登录二维码：在已登录的 DSH 中打开「设置 → 远程连接」生成二维码。
-3. 粘贴登录链接：使用 `dsh web` 启动时打印的带 token 链接。
-4. 无法连接时，在电脑防火墙放行所用端口；使用反向代理或 HTTPS 时，按 DSH 文档配置 `--public-url`、`--trusted-host`、`--tls-cert`/`--tls-key`。
+1. Put the phone on the same network and enter `IP[:port]` in the app. Port `3080` is assumed when omitted.
+2. Or scan the login QR code: in a signed-in DSH, open **Settings → Remote connection**.
+3. Or paste the tokenised link printed by `dsh web`.
 
-Cookie 失效或设备被注销后，回到应用首页重新连接或重新扫码即可。
+If the cookie expires or the device is signed out, return to the home screen and sign in again. When the phone cannot reach the host, allow the port through the host firewall. For a reverse proxy or HTTPS, configure `--public-url`, `--trusted-host`, and `--tls-cert` / `--tls-key` as described in the DSH documentation.
 
-## 使用
+## Interface
 
-- 输入 `IP[:端口]`、粘贴登录链接或扫描 DSH 登录二维码；默认端口 `3080`，支持任意端口。
-- 多标签页、最近连接、可拖动吸边悬浮球（闲置自动半隐藏）；附件支持拍照、相册与文件。
-- 支持保持屏幕常亮、清除历史与清除登录；Material 3 浅色/深色主题。
+- A draggable, edge-snapping floating ball opens Home, New tab, Tabs, Refresh, Close tab, and Settings. After a few idle seconds it tucks itself against the edge.
+- Multiple tabs, recent connections, and attachments from the camera, gallery, or files.
+- Keep screen on, clear history, clear login, and Material 3 light and dark themes.
+- Same-origin navigation only; external HTTP(S) links are confirmed and opened in the system browser.
 
-## 安全边界
+| Home | Session | Settings |
+|:---:|:---:|:---:|
+| [<img src="docs/screenshots/home.png" width="240" alt="Home screen">](docs/screenshots/home.png) | [<img src="docs/screenshots/session.png" width="240" alt="DeepSeek Harness session">](docs/screenshots/session.png) | [<img src="docs/screenshots/settings.png" width="240" alt="Settings">](docs/screenshots/settings.png) |
 
-- 仅允许同源导航；外部 HTTP(S) 链接确认后交给系统浏览器；拒绝服务端跨域重定向。
-- 不绕过 HTTPS 证书错误；关闭 Android 备份；历史只保存基础地址，不保存 token。
-- 内置 WebView 引擎构建时校验 SHA-256，运行时复制后再校验；不可信网络请使用 HTTPS。
+## Bundled WebView
 
-## 构建
+The app ships Google WebView `146.0.7680.164` (Chromium 146, arm32 + arm64) and loads it in-process with [WebViewUpgrade](https://github.com/JonaNorman/WebViewUpgrade) 0.1.0. The system WebView is left untouched and is never used as a fallback.
 
-需要 JDK 17、Android SDK（`platforms;android-36`、`build-tools;36.0.0`、`platform-tools`）及首次构建时的网络连接（下载并校验内置 WebView 引擎）。
+During the build, the engine APK is downloaded from [WebViewPackage](https://github.com/JonaNorman/WebViewPackage) and checked against a pinned SHA-256 before it is packaged; it is checked again while being copied into app storage at runtime. WebViewUpgrade 0.1.0 keeps WebView single-process, which is what renders correctly on HarmonyOS 4.2. Newer releases enable multi-process WebView and break that device, so re-test before upgrading. Bundling the engine makes the APK large: about 115 MB for release and 135 MB for debug.
+
+## Build
+
+You need JDK 17, Android SDK packages `platforms;android-36`, `build-tools;36.0.0`, and `platform-tools`, plus network access on the first build for the WebView engine.
 
 ```bash
 ./gradlew assembleDebug
@@ -42,18 +52,31 @@ Cookie 失效或设备被注销后，回到应用首页重新连接或重新扫�
 adb install -r app/build/outputs/apk/debug/app-debug.apk
 ```
 
-调试：`adb reverse tcp:3080 tcp:3080` 后可在应用访问 `127.0.0.1:3080`；Debug 构建启用 WebView 内容调试。
+Debug builds enable WebView content debugging. To reach DSH running on the development machine, forward the port and open `127.0.0.1:3080` in the app:
 
-## 发布
+```bash
+adb reverse tcp:3080 tcp:3080
+```
 
-推送 `v*` 标签触发签名 APK/AAB 构建并发布 GitHub Release。所需 Secrets：`ANDROID_KEYSTORE_BASE64`、`ANDROID_KEYSTORE_PASSWORD`、`ANDROID_KEY_ALIAS`、`ANDROID_KEY_PASSWORD`；本地签名使用对应的 `DSH_REMOTE_KEYSTORE_*` 变量，未配置时生成未签名包。
+## Security
 
-## 限制
+- Navigation is restricted to the configured origin. External HTTP(S) links open in the system browser only after confirmation, and server-side cross-origin redirects are refused.
+- HTTPS certificate errors are not bypassed.
+- Android backup is disabled. Recent connections store base URLs only, never tokens.
+- Only the camera permission is requested, and only when taking an attachment; no storage permission is needed.
+- Cleartext HTTP is allowed so LAN hosts work without TLS. Use HTTPS on untrusted networks.
 
-- 仅支持 Android 10（API 29）及以上；已验证设备为 Android 12 / HarmonyOS 4.2 的华为 P50。
-- 内置 WebView 以单进程运行（WebViewUpgrade 0.1.0）；升级该库需重新验证华为设备兼容性。
-- 不支持应用内下载与图片编辑；标签页按基础地址恢复。
+## Limitations
 
-## 许可证
+- Android 10 (API 29) or newer. Verified on a Huawei Pura 70 (ADY-AL00) running HarmonyOS 4.2.
+- WebView runs in a single process (see above), so memory use is higher than with the system WebView.
+- No in-app downloads or image editing.
+- Tabs are restored by base URL only; scroll position and page state are not preserved.
 
-[MIT](LICENSE)
+## Releases
+
+Pushing a `v*` tag runs the Android CI workflow, builds and signs the APK and AAB, and publishes a GitHub Release. The workflow expects the secrets `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, and `ANDROID_KEY_PASSWORD`. Local release builds read `DSH_REMOTE_KEYSTORE_PATH`, `DSH_REMOTE_KEYSTORE_PASSWORD`, `DSH_REMOTE_KEY_ALIAS`, and `DSH_REMOTE_KEY_PASSWORD`; without them the release APK is unsigned.
+
+## License
+
+MIT. See [LICENSE](LICENSE).
