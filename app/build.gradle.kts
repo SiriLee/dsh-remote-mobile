@@ -94,8 +94,8 @@ android {
         applicationId = "dev.slev.dshremote"
         minSdk = 29
         targetSdk = 36
-        versionCode = 4
-        versionName = "1.1.2"
+        versionCode = 5
+        versionName = "1.2.0"
         buildConfigField("String", "WEBVIEW_ENGINE_ASSET", "\"$webViewEngineAsset\"")
         buildConfigField("String", "WEBVIEW_ENGINE_SHA256", "\"$webViewEngineSha256\"")
         buildConfigField("long", "WEBVIEW_ENGINE_SIZE", "${webViewEngineSize}L")
