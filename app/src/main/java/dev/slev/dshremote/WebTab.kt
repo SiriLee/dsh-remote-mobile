@@ -131,7 +131,6 @@ class WebTab(
         webView.setDownloadListener { url, _, _, _, _ ->
             callbacks.onDownloadRequested(this, url)
         }
-        DshCompat.install(webView, context, baseUrl)
     }
 
     private fun isAllowedNavigation(url: String): Boolean =

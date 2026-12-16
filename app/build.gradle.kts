@@ -151,7 +151,6 @@ dependencies {
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.appcompat)
     implementation(libs.androidx.activity.ktx)
-    implementation(libs.androidx.webkit)
     // 0.1.0 keeps WebView in single-process mode. Newer builds enable
     // multi-process WebView, which fails to render on Huawei HarmonyOS 4.2.
     implementation(libs.webviewup.core)
