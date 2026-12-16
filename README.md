@@ -13,7 +13,7 @@ A full-screen Android shell for DeepSeek Harness. DSH Remote opens the DSH Web i
 
 ## Quick start
 
-Run DSH Web on the host, listening on an address the phone can reach:
+Install the latest signed APK from [Releases](https://github.com/SiriLee/dsh-remote-mobile/releases). Then run DSH Web on the host, listening on an address the phone can reach:
 
 ```bash
 dsh web --host 192.168.1.108 --port 3080

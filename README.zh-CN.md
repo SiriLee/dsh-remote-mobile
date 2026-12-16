@@ -13,7 +13,7 @@ DeepSeek Harness 的 Android 全屏客户端。DSH Remote 用内置 Chromium Web
 
 ## 快速开始
 
-先在电脑上启动 DSH Web，监听手机可以访问的地址：
+从 [Releases](https://github.com/SiriLee/dsh-remote-mobile/releases) 安装最新的签名 APK。然后在电脑上启动 DSH Web，监听手机可以访问的地址：
 
 ```bash
 dsh web --host 192.168.1.108 --port 3080
