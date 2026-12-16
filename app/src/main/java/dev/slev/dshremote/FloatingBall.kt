@@ -73,6 +73,7 @@ class FloatingBall @JvmOverloads constructor(
                     revealTouch = true
                     dragging = false
                     collapsed = false
+                    isPressed = true
                     applyTranslation(animate = true)
                     return true
                 }
@@ -114,6 +115,7 @@ class FloatingBall @JvmOverloads constructor(
                 isPressed = false
                 if (revealTouch) {
                     revealTouch = false
+                    isPressed = false
                     scheduleCollapse()
                     return true
                 }
@@ -190,7 +192,7 @@ class FloatingBall @JvmOverloads constructor(
         val xRange = horizontalBounds(parent)
         val yRange = verticalBounds(parent)
         val baseX = if (side < 0) xRange.first else xRange.second
-        val collapsedOffset = if (collapsed) side * width / 2f else 0f
+        val collapsedOffset = if (collapsed) side * width * COLLAPSED_SHIFT else 0f
         val targetX = baseX + collapsedOffset - left
         val targetY = yRange.first + (yRange.second - yRange.first) * fractionY - top
         val targetAlpha = if (collapsed) COLLAPSED_ALPHA else 1f
@@ -226,5 +228,6 @@ class FloatingBall @JvmOverloads constructor(
         private const val IDLE_MILLIS = 3_000L
         private const val ANIMATION_MILLIS = 220L
         private const val COLLAPSED_ALPHA = 0.55f
+        private const val COLLAPSED_SHIFT = 0.45f
     }
 }

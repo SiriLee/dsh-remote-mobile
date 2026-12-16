@@ -174,14 +174,14 @@
 
     <dev.slev.dshremote.FloatingBall
         android:id="@+id/floatingBall"
-        android:layout_width="48dp"
-        android:layout_height="48dp"
+        android:layout_width="56dp"
+        android:layout_height="56dp"
         android:layout_gravity="top|start"
         android:background="@drawable/bg_floating_ball"
         android:clickable="true"
         android:contentDescription="@string/menu"
         android:focusable="true"
-        android:padding="16dp"
+        android:padding="19dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_more_vert"
         app:tint="?attr/colorOnSurfaceVariant" />

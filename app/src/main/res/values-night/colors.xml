@@ -34,4 +34,5 @@
     <color name="inverse_surface">#F4F4F5</color>
     <color name="inverse_on_surface">#18181B</color>
     <color name="inverse_primary">#18181B</color>
+    <color name="floating_ball_pressed">#303036</color>
 </resources>

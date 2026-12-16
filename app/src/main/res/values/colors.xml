@@ -35,4 +35,5 @@
     <color name="inverse_on_surface">#F4F4F5</color>
     <color name="inverse_primary">#F4F4F5</color>
     <color name="ic_launcher_background">#0B0B0D</color>
+    <color name="floating_ball_pressed">#DCDCE0</color>
 </resources>
