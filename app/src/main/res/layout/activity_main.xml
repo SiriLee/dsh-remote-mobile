@@ -172,18 +172,16 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <dev.slev.dshremote.EdgeHandle
-        android:id="@+id/edgeHandle"
+    <dev.slev.dshremote.FloatingBall
+        android:id="@+id/floatingBall"
         android:layout_width="48dp"
-        android:layout_height="56dp"
-        android:layout_gravity="top|end"
-        android:background="@drawable/bg_edge_handle"
+        android:layout_height="48dp"
+        android:layout_gravity="top|start"
+        android:background="@drawable/bg_floating_ball"
         android:clickable="true"
         android:contentDescription="@string/menu"
         android:focusable="true"
-        android:layoutDirection="ltr"
-        android:paddingStart="22dp"
-        android:paddingEnd="0dp"
+        android:padding="16dp"
         android:scaleType="centerInside"
         android:src="@drawable/ic_more_vert"
         app:tint="?attr/colorOnSurfaceVariant" />

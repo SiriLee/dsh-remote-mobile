@@ -101,8 +101,8 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
                 bottom = maxOf(bars.bottom, ime.bottom),
             )
             imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
-            updateHandleVisibility()
-            binding.edgeHandle.post { binding.edgeHandle.reapplyPosition() }
+            updateBallVisibility()
+            binding.floatingBall.post { binding.floatingBall.reapplyPosition() }
             insets
         }
 
@@ -110,8 +110,11 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
 
         setupListeners()
 
-        binding.edgeHandle.onPositionChanged = { y -> prefs.handleY = y }
-        binding.edgeHandle.applyFraction(prefs.handleY)
+        binding.floatingBall.onPositionChanged = { side, y ->
+            prefs.handleSide = side
+            prefs.handleY = y
+        }
+        binding.floatingBall.applyPosition(prefs.handleSide, prefs.handleY)
 
         pendingState = savedInstanceState
         DshEngine.addListener(engineListener)
@@ -122,7 +125,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         super.onResume()
         window.decorView.keepScreenOn = prefs.keepScreenOn
         (activeTab as? WebTab)?.onResume()
-        updateHandleVisibility()
+        updateBallVisibility()
         refreshHistory()
     }
 
@@ -214,7 +217,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         binding.addressLayout.setEndIconOnClickListener { pasteFromClipboard() }
         binding.tabsButton.setOnClickListener { showTabSwitcher() }
         binding.settingsButton.setOnClickListener { openSettings() }
-        binding.edgeHandle.setOnClickListener { showActionSheet() }
+        binding.floatingBall.setOnClickListener { showActionSheet() }
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -306,7 +309,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
             hideKeyboard()
         }
         activeTab = target
-        updateHandleVisibility()
+        updateBallVisibility()
 
         if (target is HomeTab) {
             binding.homeScroll.isVisible = true
@@ -675,8 +678,8 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         binding.addressInput.clearFocus()
     }
 
-    private fun updateHandleVisibility() {
-        binding.edgeHandle.isVisible = activeTab is WebTab && !imeVisible
+    private fun updateBallVisibility() {
+        binding.floatingBall.isVisible = activeTab is WebTab && !imeVisible
     }
 
     private fun openExternalUrl(url: String) {
