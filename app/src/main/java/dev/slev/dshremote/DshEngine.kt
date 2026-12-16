@@ -18,12 +18,7 @@ import java.util.concurrent.Executors
 
 private const val UPGRADE_PREFS_NAME = "UPGRADE_PATH_SOURCE"
 
-/**
- * Installs the bundled WebView provider and gates all Android WebView use.
- * WebViewUpgrade has to replace the provider before the first WebView or
- * CookieManager call in the process; callers must not touch those APIs until
- * [isReady] is true.
- */
+// WebViewUpgrade must install the provider before any WebView or CookieManager use in the process.
 object DshEngine {
     enum class State { PREPARING, READY, FAILED }
 
@@ -35,16 +30,10 @@ object DshEngine {
     private const val COPY_BUFFER_SIZE = 1 shl 20
 
     @Volatile
-    var state: State = State.PREPARING
-        private set
+    private var state: State = State.PREPARING
 
     @Volatile
-    var progress: Int = 0
-        private set
-
-    @Volatile
-    var error: Throwable? = null
-        private set
+    private var progress: Int = 0
 
     private val listeners = LinkedHashSet<Listener>()
     private val mainHandler = Handler(Looper.getMainLooper())
@@ -72,7 +61,6 @@ object DshEngine {
                     WebViewUpgrade.getUpgradeWebViewVersion(),
             )
             progress = 100
-            error = null
             state = State.READY
             notifyListeners()
             appContext?.let { context ->
@@ -82,7 +70,7 @@ object DshEngine {
 
         override fun onUpgradeError(throwable: Throwable) {
             Log.e(TAG, "WebView provider replacement failed", throwable)
-            fail(throwable)
+            fail()
         }
     }
 
@@ -98,7 +86,6 @@ object DshEngine {
         if (state != State.FAILED) return
         state = State.PREPARING
         progress = 0
-        error = null
         notifyListeners()
         prepare()
     }
@@ -132,16 +119,12 @@ object DshEngine {
                 }
             } catch (throwable: Throwable) {
                 Log.e(TAG, "Could not copy bundled WebView engine", throwable)
-                mainHandler.post { fail(throwable) }
+                mainHandler.post { fail() }
             }
         }
     }
 
-    /**
-     * Copies and verifies the engine with regular streams. The library's
-     * 0.1.0 asset source relies on a single FileChannel.transferTo call per
-     * chunk, which is not guaranteed to copy the whole chunk.
-     */
+    // WebViewUpgrade 0.1.0's asset source may copy only part of each chunk.
     private fun copyEngineAsset(context: Context, assetName: String, target: File) {
         val temp = File(target.parentFile, "${target.name}.part")
         try {
@@ -190,9 +173,8 @@ object DshEngine {
         WebViewUpgrade.upgrade(EngineSource(context, engineFile))
     }
 
-    private fun fail(throwable: Throwable) {
+    private fun fail() {
         if (state == State.READY) return
-        error = throwable
         state = State.FAILED
         notifyListeners()
     }
@@ -219,12 +201,7 @@ object DshEngine {
         }
     }
 
-    /**
-     * WebViewUpgrade's cached path source re-extracts every native library on
-     * each process start. Skip that work when the previous extraction already
-     * finished; extraction still happens synchronously inside WebViewUpgrade
-     * on the first run.
-     */
+    // Skip re-extracting native libraries on later process starts.
     private class EngineSource(context: Context, engineFile: File) :
         UpgradeFileSource(context, engineFile) {
 

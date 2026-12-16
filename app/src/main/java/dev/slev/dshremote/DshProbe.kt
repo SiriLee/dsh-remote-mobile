@@ -9,10 +9,6 @@ import java.net.HttpURLConnection
 import java.net.SocketTimeoutException
 import java.net.URL
 
-/**
- * Identifies a DSH web host by fetching its anonymously served web manifest.
- * This is a convenience check only; access control remains with DSH itself.
- */
 object DshProbe {
     sealed interface Result {
         data object Dsh : Result

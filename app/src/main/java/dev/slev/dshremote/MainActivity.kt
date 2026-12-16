@@ -26,6 +26,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updatePadding
+import com.google.android.material.color.MaterialColors
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.android.material.snackbar.Snackbar
 import com.journeyapps.barcodescanner.ScanContract
@@ -99,10 +100,9 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
                 right = bars.right,
                 bottom = maxOf(bars.bottom, ime.bottom),
             )
-            // The floating menu belongs to DSH pages and hides while typing.
             imeVisible = insets.isVisible(WindowInsetsCompat.Type.ime())
-            updateFabVisibility()
-            binding.fab.post { binding.fab.reapplyPosition() }
+            updateHandleVisibility()
+            binding.edgeHandle.post { binding.edgeHandle.reapplyPosition() }
             insets
         }
 
@@ -110,9 +110,8 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
 
         setupListeners()
 
-        binding.fab.onPositionChanged = { x, y -> prefs.setFabPosition(x, y) }
-        val (fabX, fabY) = prefs.fabPosition()
-        binding.fab.applyFraction(fabX, fabY)
+        binding.edgeHandle.onPositionChanged = { y -> prefs.handleY = y }
+        binding.edgeHandle.applyFraction(prefs.handleY)
 
         pendingState = savedInstanceState
         DshEngine.addListener(engineListener)
@@ -123,7 +122,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         super.onResume()
         window.decorView.keepScreenOn = prefs.keepScreenOn
         (activeTab as? WebTab)?.onResume()
-        updateFabVisibility()
+        updateHandleVisibility()
         refreshHistory()
     }
 
@@ -167,7 +166,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
                 is WebTab -> {
                     types.add(TAB_TYPE_WEB)
                     titles.add(tab.title)
-                    // Only the base URL is persisted; login tokens never enter saved state.
+                    // Only base URLs are persisted; tokens never enter saved state.
                     urls.add(tab.baseUrl)
                 }
             }
@@ -215,7 +214,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         binding.addressLayout.setEndIconOnClickListener { pasteFromClipboard() }
         binding.tabsButton.setOnClickListener { showTabSwitcher() }
         binding.settingsButton.setOnClickListener { openSettings() }
-        binding.fab.setOnClickListener { showActionSheet() }
+        binding.edgeHandle.setOnClickListener { showActionSheet() }
         onBackPressedDispatcher.addCallback(
             this,
             object : OnBackPressedCallback(true) {
@@ -307,7 +306,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
             hideKeyboard()
         }
         activeTab = target
-        updateFabVisibility()
+        updateHandleVisibility()
 
         if (target is HomeTab) {
             binding.homeScroll.isVisible = true
@@ -586,7 +585,7 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         historyStore.touch(target.baseUrl)
         refreshHistory()
         setAddressError(null)
-        // Never retain a pasted login link (which may contain a token) in the input.
+        // Do not retain login links (which may contain a token) in the input.
         binding.addressInput.setText("")
         origin?.draft = ""
         openWebTab(target, origin)
@@ -622,7 +621,12 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
                 )
                 params.marginStart = (16 * resources.displayMetrics.density).toInt()
                 divider.layoutParams = params
-                divider.setBackgroundColor(ContextCompat.getColor(this, R.color.divider))
+                divider.setBackgroundColor(
+                    MaterialColors.getColor(
+                        binding.contentRoot,
+                        com.google.android.material.R.attr.colorOutlineVariant,
+                    ),
+                )
                 binding.historyContainer.addView(divider)
             }
             val row = ItemHistoryBinding.inflate(layoutInflater, binding.historyContainer, false)
@@ -671,8 +675,8 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
         binding.addressInput.clearFocus()
     }
 
-    private fun updateFabVisibility() {
-        binding.fab.isVisible = activeTab is WebTab && !imeVisible
+    private fun updateHandleVisibility() {
+        binding.edgeHandle.isVisible = activeTab is WebTab && !imeVisible
     }
 
     private fun openExternalUrl(url: String) {
@@ -730,10 +734,6 @@ class MainActivity : AppCompatActivity(), WebTabCallbacks {
             replacement.setVisible(false)
             replacement.onPause()
         }
-    }
-
-    override fun onTitleChanged(tab: WebTab, title: String) {
-        // The title is stored on WebTab; the tab sheet reads it when opened.
     }
 
     override fun onExternalLink(tab: WebTab, url: String) {

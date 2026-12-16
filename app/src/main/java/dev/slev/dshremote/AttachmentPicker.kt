@@ -20,10 +20,6 @@ import java.util.Date
 import java.util.Locale
 import java.util.concurrent.TimeUnit
 
-/**
- * Bridges WebView file inputs to native sources: camera capture, the system
- * photo picker, and the Storage Access Framework document picker.
- */
 class AttachmentPicker(private val activity: AppCompatActivity) {
 
     private data class PendingRequest(

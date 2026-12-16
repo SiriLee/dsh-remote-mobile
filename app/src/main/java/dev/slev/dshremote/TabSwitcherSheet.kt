@@ -14,8 +14,6 @@ class TabSwitcherSheet(
     private val onClose: (BrowserTab) -> Unit,
     private val onNewTab: () -> Unit,
 ) {
-    private var dialog: BottomSheetDialog? = null
-
     fun show() {
         val sheet = BottomSheetDialog(activity)
         val binding = SheetTabsBinding.inflate(activity.layoutInflater)
@@ -50,13 +48,6 @@ class TabSwitcherSheet(
         }
 
         sheet.setContentView(binding.root)
-        sheet.setOnDismissListener { if (dialog === sheet) dialog = null }
-        dialog = sheet
         sheet.show()
-    }
-
-    fun dismiss() {
-        dialog?.dismiss()
-        dialog = null
     }
 }

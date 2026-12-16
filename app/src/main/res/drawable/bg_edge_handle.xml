@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ripple xmlns:android="http://schemas.android.com/apk/res/android"
+    android:color="?attr/colorControlHighlight">
+    <item
+        android:id="@android:id/mask"
+        android:width="26dp"
+        android:height="56dp"
+        android:gravity="end">
+        <shape android:shape="rectangle">
+            <corners
+                android:bottomLeftRadius="26dp"
+                android:topLeftRadius="26dp" />
+            <solid android:color="@android:color/white" />
+        </shape>
+    </item>
+    <item
+        android:width="26dp"
+        android:height="56dp"
+        android:gravity="end">
+        <shape android:shape="rectangle">
+            <corners
+                android:bottomLeftRadius="26dp"
+                android:topLeftRadius="26dp" />
+            <solid android:color="?attr/colorSurfaceContainerHighest" />
+            <stroke
+                android:width="1dp"
+                android:color="?attr/colorOutlineVariant" />
+        </shape>
+    </item>
+</ripple>

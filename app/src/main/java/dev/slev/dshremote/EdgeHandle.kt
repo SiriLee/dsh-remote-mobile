@@ -8,52 +8,42 @@ import android.view.ViewConfiguration
 import androidx.appcompat.widget.AppCompatImageView
 import kotlin.math.hypot
 
-/**
- * Circular floating menu button that can be dragged inside its parent's
- * padded content area. Its position is expressed as a fraction of the
- * available travel so it survives rotation and keyboard insets.
- */
-class DraggableFab @JvmOverloads constructor(
+class EdgeHandle @JvmOverloads constructor(
     context: Context,
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : AppCompatImageView(context, attrs, defStyleAttr) {
 
-    var onPositionChanged: ((Float, Float) -> Unit)? = null
+    var onPositionChanged: ((Float) -> Unit)? = null
 
-    private var lastFraction: Pair<Float, Float>? = null
+    private var fractionY = 0.5f
     private var downRawX = 0f
     private var downRawY = 0f
-    private var dragStartTranslationX = 0f
     private var dragStartTranslationY = 0f
     private var dragging = false
     private val touchSlop = ViewConfiguration.get(context).scaledTouchSlop
     private val edgeInset = 8f * resources.displayMetrics.density
 
-    fun applyFraction(fractionX: Float, fractionY: Float) {
-        lastFraction = fractionX.coerceIn(0f, 1f) to fractionY.coerceIn(0f, 1f)
-        positionFromFraction()
+    fun applyFraction(value: Float) {
+        fractionY = value.coerceIn(0f, 1f)
+        position()
     }
 
     fun reapplyPosition() {
-        positionFromFraction()
+        position()
     }
 
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         super.onLayout(changed, left, top, right, bottom)
-        positionFromFraction()
+        position()
     }
 
-    private fun positionFromFraction() {
+    private fun position() {
         val parent = parent as? View ?: return
-        val fraction = lastFraction ?: return
         if (parent.width == 0 || parent.height == 0 || width == 0) return
-        val xRange = horizontalBounds(parent)
+        translationX = (parent.width - parent.paddingRight - width - left).toFloat()
         val yRange = verticalBounds(parent)
-        val targetX = xRange.first + (xRange.second - xRange.first) * fraction.first
-        val targetY = yRange.first + (yRange.second - yRange.first) * fraction.second
-        translationX = targetX - left
-        translationY = targetY - top
+        translationY = yRange.first + (yRange.second - yRange.first) * fractionY - top
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
@@ -61,7 +51,6 @@ class DraggableFab @JvmOverloads constructor(
             MotionEvent.ACTION_DOWN -> {
                 downRawX = event.rawX
                 downRawY = event.rawY
-                dragStartTranslationX = translationX
                 dragStartTranslationY = translationY
                 dragging = false
                 isPressed = true
@@ -70,20 +59,15 @@ class DraggableFab @JvmOverloads constructor(
             }
 
             MotionEvent.ACTION_MOVE -> {
-                val dx = event.rawX - downRawX
-                val dy = event.rawY - downRawY
-                if (!dragging && hypot(dx, dy) > touchSlop) {
+                if (!dragging && hypot(event.rawX - downRawX, event.rawY - downRawY) > touchSlop) {
                     dragging = true
                     isPressed = false
                 }
                 if (dragging) {
                     val parent = parent as? View
                     if (parent != null) {
-                        val xRange = horizontalBounds(parent)
                         val yRange = verticalBounds(parent)
-                        translationX = (dragStartTranslationX + dx)
-                            .coerceIn(xRange.first - left, xRange.second - left)
-                        translationY = (dragStartTranslationY + dy)
+                        translationY = (dragStartTranslationY + event.rawY - downRawY)
                             .coerceIn(yRange.first - top, yRange.second - top)
                     }
                 }
@@ -95,7 +79,7 @@ class DraggableFab @JvmOverloads constructor(
                 isPressed = false
                 if (dragging) {
                     updateFractionFromPosition()
-                    lastFraction?.let { onPositionChanged?.invoke(it.first, it.second) }
+                    onPositionChanged?.invoke(fractionY)
                 } else {
                     performClick()
                 }
@@ -120,27 +104,12 @@ class DraggableFab @JvmOverloads constructor(
 
     private fun updateFractionFromPosition() {
         val parent = parent as? View ?: return
-        val xRange = horizontalBounds(parent)
         val yRange = verticalBounds(parent)
-        val absoluteX = left + translationX
-        val absoluteY = top + translationY
-        val fractionX = if (xRange.second <= xRange.first) {
+        fractionY = if (yRange.second <= yRange.first) {
             0f
         } else {
-            ((absoluteX - xRange.first) / (xRange.second - xRange.first)).coerceIn(0f, 1f)
+            (((top + translationY) - yRange.first) / (yRange.second - yRange.first)).coerceIn(0f, 1f)
         }
-        val fractionY = if (yRange.second <= yRange.first) {
-            0f
-        } else {
-            ((absoluteY - yRange.first) / (yRange.second - yRange.first)).coerceIn(0f, 1f)
-        }
-        lastFraction = fractionX to fractionY
-    }
-
-    private fun horizontalBounds(parent: View): Pair<Float, Float> {
-        val min = parent.paddingLeft + edgeInset
-        val max = parent.width - parent.paddingRight - width - edgeInset
-        return min to maxOf(min, max)
     }
 
     private fun verticalBounds(parent: View): Pair<Float, Float> {

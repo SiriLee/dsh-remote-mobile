@@ -112,12 +112,4 @@ class UrlToolsTest {
         assertFalse(UrlTools.isHttpUrl("javascript:alert(1)"))
     }
 
-    @Test
-    fun `origin follows browser serialization`() {
-        assertEquals("http://192.168.1.108:8080", UrlTools.origin("http://192.168.1.108:8080/"))
-        assertEquals("http://example.com", UrlTools.origin("http://example.com/"))
-        assertEquals("https://example.com", UrlTools.origin("https://example.com:443/dsh/"))
-        assertEquals("http://[::1]:8080", UrlTools.origin("http://[::1]:8080/"))
-        assertNull(UrlTools.origin("about:blank"))
-    }
 }

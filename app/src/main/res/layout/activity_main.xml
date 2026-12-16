@@ -172,17 +172,19 @@
         android:layout_height="match_parent"
         android:visibility="gone" />
 
-    <dev.slev.dshremote.DraggableFab
-        android:id="@+id/fab"
-        android:layout_width="56dp"
+    <dev.slev.dshremote.EdgeHandle
+        android:id="@+id/edgeHandle"
+        android:layout_width="48dp"
         android:layout_height="56dp"
-        android:layout_gravity="top|start"
-        android:background="@drawable/bg_fab"
+        android:layout_gravity="top|end"
+        android:background="@drawable/bg_edge_handle"
         android:clickable="true"
         android:contentDescription="@string/menu"
-        android:elevation="8dp"
         android:focusable="true"
-        android:padding="16dp"
+        android:layoutDirection="ltr"
+        android:paddingStart="22dp"
+        android:paddingEnd="0dp"
         android:scaleType="centerInside"
-        android:src="@drawable/ic_fab_menu" />
+        android:src="@drawable/ic_more_vert"
+        app:tint="?attr/colorOnSurfaceVariant" />
 </FrameLayout>

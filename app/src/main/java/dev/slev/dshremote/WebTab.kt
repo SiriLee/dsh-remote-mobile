@@ -24,7 +24,6 @@ import dev.slev.dshremote.databinding.ViewWebTabBinding
 import java.io.ByteArrayInputStream
 
 interface WebTabCallbacks {
-    fun onTitleChanged(tab: WebTab, title: String)
     fun onExternalLink(tab: WebTab, url: String)
     fun onBlockedLink(tab: WebTab, url: String)
     fun onDownloadRequested(tab: WebTab, url: String)
@@ -36,10 +35,6 @@ interface WebTabCallbacks {
     fun onRendererGone(tab: WebTab)
 }
 
-/**
- * One DSH tab: a full-screen WebView restricted to the same origin as its
- * verified base URL. Authentication and page content are owned by DSH.
- */
 class WebTab(
     override val id: Long,
     val baseUrl: String,
@@ -75,7 +70,6 @@ class WebTab(
         binding.webView.loadUrl(baseUrl)
     }
 
-    /** Drops in-tab navigation history after credentials were cleared locally. */
     fun resetAfterLogout() {
         binding.webView.clearHistory()
         loadBase()
@@ -167,7 +161,7 @@ class WebTab(
             if (request == null || !request.isForMainFrame) return super.shouldInterceptRequest(view, request)
             val url = request.url.toString()
             if (UrlTools.isHttpUrl(url) && !UrlTools.isSameOrigin(baseUrl, url)) {
-                // Server-side redirects bypass shouldOverrideUrlLoading; refuse them here.
+                // Server-side redirects bypass shouldOverrideUrlLoading.
                 return WebResourceResponse(
                     "text/plain",
                     "utf-8",
@@ -185,17 +179,13 @@ class WebTab(
             if (url == null || url == "about:blank") return
             if (!isAllowedNavigation(url)) {
                 view?.stopLoading()
+                showError(
+                    context.getString(R.string.web_error_blocked_title),
+                    context.getString(R.string.web_error_blocked_detail),
+                )
                 if (UrlTools.isHttpUrl(url)) {
-                    showError(
-                        context.getString(R.string.web_error_blocked_title),
-                        context.getString(R.string.web_error_blocked_detail),
-                    )
                     callbacks.onExternalLink(this@WebTab, url)
                 } else {
-                    showError(
-                        context.getString(R.string.web_error_blocked_title),
-                        context.getString(R.string.web_error_blocked_detail),
-                    )
                     callbacks.onBlockedLink(this@WebTab, url)
                 }
                 return
@@ -252,7 +242,6 @@ class WebTab(
             val received = title?.trim().orEmpty()
             if (received.isEmpty()) return
             this@WebTab.title = received
-            callbacks.onTitleChanged(this@WebTab, received)
         }
 
         override fun onShowFileChooser(

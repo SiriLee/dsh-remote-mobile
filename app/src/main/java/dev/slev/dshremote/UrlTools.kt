@@ -4,14 +4,6 @@ import java.net.URI
 import java.net.URISyntaxException
 import java.util.Locale
 
-/**
- * Parsing and normalization helpers for user-entered DSH addresses.
- *
- * Only HTTP(S) URLs are accepted. A shorthand input without a scheme (for
- * example `192.168.1.108:8080`) is assumed to be plain HTTP; when its port is
- * also omitted, the DSH default port 3080 is used. Any port number is allowed;
- * reachability is controlled by the network and the host firewall.
- */
 object UrlTools {
     private const val DEFAULT_DSH_PORT = 3080
     private val schemePattern = Regex("^[a-zA-Z][a-zA-Z0-9+.-]*://")
@@ -20,7 +12,6 @@ object UrlTools {
 
     fun parseInput(raw: String): Target? = parse(raw, requireScheme = false)
 
-    /** Parses a URL decoded from a QR code. The QR code must contain a scheme. */
     fun parseScannedUrl(raw: String): Target? = parse(raw, requireScheme = true)
 
     private fun parse(raw: String, requireScheme: Boolean): Target? {
@@ -87,23 +78,6 @@ object UrlTools {
         return baseHost == otherHost && effectivePort(base) == effectivePort(other)
     }
 
-    /** Returns the serialized origin (`scheme://host[:port]`) for origin-rule APIs. */
-    fun origin(url: String): String? {
-        val uri = parseUri(url) ?: return null
-        val scheme = uri.scheme?.lowercase(Locale.US) ?: return null
-        if (scheme != "http" && scheme != "https") return null
-        val host = uri.host?.lowercase(Locale.US)?.takeIf { it.isNotBlank() } ?: return null
-        val hostPart = when {
-            host.startsWith("[") && host.endsWith("]") -> host
-            host.contains(':') -> "[$host]"
-            else -> host
-        }
-        val port = effectivePort(uri)
-        val defaultPort = if (scheme == "https") 443 else 80
-        return if (port == defaultPort) "$scheme://$hostPart" else "$scheme://$hostPart:$port"
-    }
-
-    /** Returns `host:port/path` without the scheme or trailing slash, for display. */
     fun displayHost(url: String): String {
         val uri = parseUri(url) ?: return url
         val authority = uri.rawAuthority ?: return url

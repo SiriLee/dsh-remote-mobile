@@ -6,7 +6,6 @@ import org.json.JSONArray
 import org.json.JSONException
 import org.json.JSONObject
 
-/** Persists verified DSH server addresses, newest first. Only base URLs are stored. */
 class HistoryStore(context: Context) {
     private val prefs = context.applicationContext
         .getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -30,7 +29,6 @@ class HistoryStore(context: Context) {
         return entry
     }
 
-    /** Restores an entry (used by undo) without changing its original timestamp. */
     fun put(entry: Entry) {
         val entries = read()
         entries.removeAll { it.url == entry.url }
@@ -54,7 +52,7 @@ class HistoryStore(context: Context) {
                 entries.add(Entry(url, item.optLong("lastUsed", 0L)))
             }
         } catch (_: JSONException) {
-            // Corrupt history is treated as empty; the next write replaces it.
+            entries.clear()
         }
         return entries
     }

@@ -34,8 +34,4 @@
     <color name="inverse_surface">#F4F4F5</color>
     <color name="inverse_on_surface">#18181B</color>
     <color name="inverse_primary">#18181B</color>
-    <color name="card_background">#131315</color>
-    <color name="divider">#212126</color>
-    <color name="tab_active_background">#1B2740</color>
-    <color name="ripple">#33FFFFFF</color>
 </resources>

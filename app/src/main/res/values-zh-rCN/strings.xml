@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">DSH Remote</string>
+    <string name="address_hint">IP[:端口] 或链接</string>
+    <string name="paste_link">粘贴</string>
+    <string name="toast_clipboard_empty">剪贴板为空</string>
+    <string name="connect">连接</string>
+    <string name="connect_checking">连接中…</string>
+    <string name="scan_connect">扫码连接</string>
+    <string name="engine_preparing">正在准备浏览器引擎… %1$d%%</string>
+    <string name="engine_failed">浏览器引擎准备失败，点击重试</string>
+    <string name="engine_not_ready">浏览器引擎尚未就绪</string>
+    <string name="recent_connections">最近连接</string>
+    <string name="no_history">暂无连接记录</string>
+    <string name="menu">菜单</string>
+    <string name="error_empty_address">请输入地址</string>
+    <string name="error_invalid_address">地址格式不正确</string>
+    <string name="error_unreachable">无法连接，请检查地址和网络</string>
+    <string name="error_not_dsh">这不是 DSH 服务</string>
+    <string name="error_http">服务异常（HTTP %1$d）</string>
+    <string name="error_forbidden">服务器拒绝访问（403）</string>
+    <string name="error_scan_invalid">二维码中不是 DSH 登录链接</string>
+
+    <string name="action_home">首页</string>
+    <string name="action_new_tab">新建标签页</string>
+    <string name="action_tabs">标签页</string>
+    <string name="action_refresh">刷新</string>
+    <string name="action_close_tab">关闭标签页</string>
+    <string name="action_settings">设置</string>
+    <string name="tabs_title">标签页</string>
+    <string name="tab_switcher_desc">标签页</string>
+    <string name="tab_home">首页</string>
+    <string name="tab_new">新标签页</string>
+    <string name="tab_home_subtitle">输入地址或扫码</string>
+    <string name="new_tab_button">新建标签页</string>
+    <string name="close_tab">关闭标签页</string>
+    <string name="close">关闭</string>
+
+    <string name="web_error_title">无法连接</string>
+    <string name="web_error_default_detail">请确认 DSH 正在运行，且设备与电脑在同一网络。</string>
+    <string name="web_error_ssl">HTTPS 证书不受信任。</string>
+    <string name="web_error_blocked_title">已阻止跳转</string>
+    <string name="web_error_blocked_detail">该地址不属于当前 DSH 服务器。</string>
+    <string name="web_error_retry">重试</string>
+    <string name="toast_download_unsupported">客户端内暂不支持下载</string>
+    <string name="toast_external_browser_missing">没有可用的浏览器</string>
+    <string name="toast_blocked_link">已阻止该链接</string>
+    <string name="toast_camera_permission_denied">未授予相机权限</string>
+    <string name="toast_picker_unavailable">无法打开文件选择器</string>
+    <string name="toast_login_cleared">登录状态已清除</string>
+    <string name="toast_history_cleared">历史记录已清除</string>
+    <string name="external_link_title">打开外部链接？</string>
+    <string name="external_link_positive">打开</string>
+    <string name="external_link_negative">取消</string>
+    <string name="external_link_message">将使用系统浏览器打开：\n\n%1$s</string>
+
+    <string name="history_removed">已删除</string>
+    <string name="undo">撤销</string>
+    <string name="history_delete_desc">删除记录</string>
+
+    <string name="attachment_sheet_title">添加附件</string>
+    <string name="attachment_camera">拍照</string>
+    <string name="attachment_gallery">相册</string>
+    <string name="attachment_files">文件</string>
+
+    <string name="scan_hint">扫描 DSH 登录二维码</string>
+
+    <string name="settings_title">设置</string>
+    <string name="settings_section_experience">浏览</string>
+    <string name="settings_keep_screen_on">保持屏幕常亮</string>
+    <string name="settings_section_data">数据</string>
+    <string name="settings_clear_history">清除历史记录</string>
+    <string name="settings_clear_login">清除登录状态</string>
+    <string name="settings_version">版本 %1$s</string>
+    <string name="confirm_clear_history_title">清除历史记录？</string>
+    <string name="confirm_clear_history_message">将删除所有已保存的服务器地址。</string>
+    <string name="confirm_clear_login_title">清除登录状态？</string>
+    <string name="confirm_clear_login_message">将清除本机登录 Cookie，并重新加载当前页面。</string>
+    <string name="clear">清除</string>
+
+    <string name="navigate_back">返回</string>
+    <string name="settings_icon_desc">设置</string>
+</resources>

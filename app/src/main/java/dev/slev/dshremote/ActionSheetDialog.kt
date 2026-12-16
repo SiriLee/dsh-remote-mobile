@@ -1,6 +1,5 @@
 package dev.slev.dshremote
 
-import android.view.View
 import androidx.annotation.DrawableRes
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
@@ -8,7 +7,6 @@ import com.google.android.material.bottomsheet.BottomSheetDialog
 import dev.slev.dshremote.databinding.ItemSheetActionBinding
 import dev.slev.dshremote.databinding.SheetActionBinding
 
-/** Small modal bottom sheet presenting a list of icon + label actions. */
 class ActionSheetDialog(
     private val activity: AppCompatActivity,
     private val title: String?,
@@ -22,7 +20,6 @@ class ActionSheetDialog(
         val onClick: () -> Unit,
     )
 
-    private var dialog: BottomSheetDialog? = null
     private var finishedByAction = false
 
     fun show() {
@@ -49,15 +46,8 @@ class ActionSheetDialog(
 
         sheet.setContentView(binding.root)
         sheet.setOnDismissListener {
-            if (dialog === sheet) dialog = null
             if (!finishedByAction) onDismiss?.invoke()
         }
-        dialog = sheet
         sheet.show()
-    }
-
-    fun dismiss() {
-        dialog?.dismiss()
-        dialog = null
     }
 }
